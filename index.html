@@ -57,7 +57,7 @@ fd=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'shor
 esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 sum=a=>a.reduce((s,r)=>s+ +r.harga,0),emp=(m,i)=>`<div class=emp><i>${i}</i>${m}</div>`,
 card=r=>`<div class="card it" onclick="det(${r.id})"><div class=row><b>${esc(r.nama)}</b><b style="color:var(--r)">${rp(r.harga)}</b></div><div style="color:var(--m);font-size:13px">${esc(r.barang)}${r.tenor?' · '+r.tenor+' bln':''}</div><div style="color:var(--m);font-size:12px">📄 ${esc(r.kontrak)} · ${fd(r.tgl)}</div>${r.vas.map(v=>`<span class=tag>${v}</span>`).join('')}</div>`;
-let S={tab:'home',recs:[],q:'',rt:'w',rd:td()},cfg={rem:true,time:'17:00'},F={},tm,pl;
+let S={tab:'home',recs:[],q:'',rt:'w',rd:td(),fp:true},cfg={rem:true,time:'17:00'},F={},tm,pl;
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('bisa_cfg')||'{}'))}catch(e){}
 const DB=new Promise((ok,no)=>{const q=indexedDB.open('databisa',1);q.onupgradeneeded=()=>{q.result.createObjectStore('r',{keyPath:'id'});q.result.createObjectStore('p')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),
 db=(s,m,f)=>DB.then(d=>new Promise((ok,no)=>{const t=d.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})),
@@ -74,6 +74,7 @@ addEventListener('popstate',()=>$('#sh').classList.remove('on'));
 $('#sh').onclick=e=>{if(e.target.id=='sh')shut()};
 $('#fab').onclick=()=>frm();
 
+function thumb(u){return new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok({u:c.toDataURL('image/jpeg',.7),w:c.width,h:c.height})};i.onerror=()=>ok(null);i.src=u})}
 async function lib(){if(pok())return true;const C='https://cdnjs.cloudflare.com/ajax/libs/';
  try{await L('lib/jspdf.umd.min.js');await L('lib/jspdf.plugin.autotable.min.js')}
  catch(e){try{window.jspdf||await L(C+'jspdf/2.5.1/jspdf.umd.min.js');await L(C+'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}catch(x){toast('Gagal memuat PDF, cek internet');return false}}
@@ -88,10 +89,11 @@ async function pdfK(id){const r=S.recs.find(x=>x.id==id);if(!await lib())return;
  const p=await db('p','readonly',o=>o.get(id));
  if(p){const q=d.getImageProperties(p);let w=90,h=w*q.height/q.width,y=d.lastAutoTable.finalY+10;if(h>120){h=120;w=h*q.width/q.height}if(y+h>280){d.addPage();y=16}d.setTextColor(60);d.setFontSize(11);d.text('Foto Serah Terima',14,y);d.addImage(p,'JPEG',14,y+3,w,h)}
  d.setFontSize(8);d.setTextColor(140);d.text('Dicetak '+fd(td())+' | Data Bisa',14,291);out(d,'Kontrak-'+r.kontrak+'.pdf')}
-async function pdfP(a,b,t,rows){if(!await lib())return;
+async function pdfP(a,b,t,rows){if(!await lib())return;toast('Menyiapkan PDF...');
  const d=new jspdf.jsPDF('l'),tot=sum(rows);d.setFillColor(200,16,46);d.rect(0,0,297,22,'F');d.setTextColor(255);d.setFontSize(16);d.text('Data Bisa - Laporan '+t,12,14);d.setFontSize(10);d.text(fd(a)+' s/d '+fd(b),285,14,{align:'right'});
  d.setTextColor(40);d.text('Total kontrak: '+rows.length+'   |   Total nilai: '+rp(tot),12,30);d.text(VAS.map(v=>v+': '+rows.filter(r=>r.vas.includes(v)).length).join('   |   '),12,36);
- d.autoTable({startY:41,theme:'striped',styles:{fontSize:8.5},headStyles:{fillColor:[200,16,46]},footStyles:{fillColor:[155,12,35]},head:[['No','Tanggal','Nama','No. HP','No. Kontrak','Barang','Harga','Tenor','Promo','VAS']],body:rows.map((r,i)=>[i+1,fd(r.tgl),r.nama,r.hp,r.kontrak,r.barang,rp(r.harga),r.tenor?r.tenor+' bln':'-',r.promo||'-',r.vas.join(', ')||'-']),foot:[['','','','','','Total',rp(tot),'','','']]});
+ const ph=S.fp?await Promise.all(rows.map(async r=>{const p=await db('p','readonly',o=>o.get(r.id));return p?thumb(p):null})):null;
+ d.autoTable({startY:41,theme:'striped',styles:{fontSize:8.5,valign:'middle'},headStyles:{fillColor:[200,16,46]},footStyles:{fillColor:[155,12,35]},head:[['No','Tanggal','Nama','No. HP','No. Kontrak','Barang','Harga','Tenor','Promo','VAS'].concat(ph?['Foto']:[])],body:rows.map((r,i)=>[i+1,fd(r.tgl),r.nama,r.hp,r.kontrak,r.barang,rp(r.harga),r.tenor?r.tenor+' bln':'-',r.promo||'-',r.vas.join(', ')||'-'].concat(ph?[ph[i]?'':'-']:[])),foot:[['','','','','','Total',rp(tot),'','','']],columnStyles:ph?{10:{cellWidth:30,minCellHeight:24}}:{},didDrawCell:h=>{const t=ph&&h.section=='body'&&h.column.index==10&&ph[h.row.index];if(t){const k=Math.min(26/t.w,21/t.h),w=t.w*k,g=t.h*k;d.addImage(t.u,'JPEG',h.cell.x+(h.cell.width-w)/2,h.cell.y+(h.cell.height-g)/2,w,g)}}});
  out(d,'Laporan-'+t+'-'+a+'.pdf')}
 function rng(){const x=new Date((S.rt=='w'?S.rd:S.rd.slice(0,7)+'-01')+'T00:00');
  if(S.rt=='m')return[iso(x),iso(new Date(x.getFullYear(),x.getMonth()+1,0))];
@@ -121,8 +123,8 @@ function vRep(){const[a,b]=rng(),rows=S.recs.filter(r=>r.tgl>=a&&r.tgl<=b),w=S.r
  return `<div class=chips style="margin-bottom:10px"><button class="chip ${w?'on':''}" onclick="S.rt='w';render()">Mingguan</button><button class="chip ${w?'':'on'}" onclick="S.rt='m';render()">Bulanan</button></div>`
  +`<input type=${w?'date':'month'} value="${w?S.rd:S.rd.slice(0,7)}" onchange="S.rd=(this.value||td()).padEnd(10,'-01');render()">`
  +`<div class="card hero" style="margin-top:12px"><div style="opacity:.9">${fd(a)} – ${fd(b)}</div><div class=g style="margin-top:8px"><div class=st><b>${rows.length}</b>Kontrak</div><div class=st><b>${rp(sum(rows))}</b>Total</div></div><div style="margin-top:6px">${VAS.map(v=>`<span class=tag>${v}: ${rows.filter(r=>r.vas.includes(v)).length}</span>`).join('')}</div></div>`
- +`<button class=btn onclick="exp()">📄 Unduh PDF ${w?'Mingguan':'Bulanan'}</button><h3>Rincian</h3>`+(rows.map(card).join('')||emp('Tidak ada data pada periode ini','📭'))}
-function vSet(){return `<div class=card><div class=row><b>⏰ Pengingat harian</b><input type=checkbox ${cfg.rem?'checked':''} onchange="cfg.rem=this.checked;sv()"></div><p style="color:var(--m);font-size:13px">Notifikasi setiap hari agar kamu tidak lupa mengisi rekap penjualan.</p><label>Jam pengingat</label><input type=time value="${cfg.time}" onchange="cfg.time=this.value||'17:00';sv()"><button class="btn o" onclick="notif()">🔔 Tes notifikasi</button></div><div class=card><b>ℹ️ Tentang</b><p style="color:var(--m);font-size:13px">Data Bisa v1.0 · semua data tersimpan di HP ini (offline). Menghapus aplikasi ikut menghapus data.</p></div>`}
+ +`<label style="display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:14px;font-weight:500;color:var(--t)"><input type=checkbox ${S.fp?'checked':''} onchange="S.fp=this.checked"> Sertakan foto serah terima di PDF</label><button class=btn onclick="exp()">📄 Unduh PDF ${w?'Mingguan':'Bulanan'}</button><h3>Rincian</h3>`+(rows.map(card).join('')||emp('Tidak ada data pada periode ini','📭'))}
+function vSet(){return `<div class=card><div class=row><b>⏰ Pengingat harian</b><input type=checkbox ${cfg.rem?'checked':''} onchange="cfg.rem=this.checked;sv()"></div><p style="color:var(--m);font-size:13px">Notifikasi setiap hari agar kamu tidak lupa mengisi rekap penjualan.</p><label>Jam pengingat</label><input type=time value="${cfg.time}" onchange="cfg.time=this.value||'17:00';sv()"><button class="btn o" onclick="notif()">🔔 Tes notifikasi</button></div><div class=card><b>ℹ️ Tentang</b><p style="color:var(--m);font-size:13px">Data Bisa v1.1 · semua data tersimpan di HP ini (offline). Menghapus aplikasi ikut menghapus data.</p></div>`}
 const V={home:vHome,cust:vCust,rep:vRep,set:vSet},TB=[['home','🏠','Beranda'],['cust','👥','Konsumen'],['rep','📄','Laporan'],['set','⏰','Pengingat']];
 function render(){$('#nv').innerHTML=TB.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()"><i>${t[1]}</i>${t[2]}</button>`).join('');
  $('#v').innerHTML=V[S.tab]();if(S.tab=='cust')lst();$('#dt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}

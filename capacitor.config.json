@@ -1,0 +1,7 @@
+{
+  "appId": "com.databisa.app",
+  "appName": "Data Bisa",
+  "webDir": "www",
+  "backgroundColor": "#C8102E",
+  "plugins": { "LocalNotifications": { "iconColor": "#C8102E" } }
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#C8102E"><meta name="color-scheme" content="light">
+<title>Data Bisa</title>
+<style>
+:root{--r:#C8102E;--d:#9B0C23;--bg:#FFF4F4;--t:#2b1013;--m:#8c6b70;--l:#f1d5d9;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:15px/1.4 system-ui,Roboto,sans-serif;background:var(--bg);color:var(--t);display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(135deg,var(--r),var(--d));color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:21px}header small{display:block;opacity:.85;font-size:12px}
+#v{flex:1;overflow-y:auto;padding:14px 14px 100px}
+nav{display:flex;background:#fff;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:8px 0 6px;color:var(--m);font:inherit;font-size:11px}
+nav i{display:block;font-style:normal;font-size:20px}nav .on{color:var(--r);font-weight:700}
+#fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border:0;border-radius:50%;background:var(--r);color:#fff;font-size:32px;box-shadow:0 6px 16px #c8102e66;transition:transform .2s}
+#fab:active{transform:scale(.9) rotate(90deg)}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #c8102e14;animation:up .3s both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.it:active{transform:scale(.98)}
+.hero{background:linear-gradient(135deg,var(--r),var(--d));color:#fff}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:#ffffff26;border-radius:14px;padding:12px}.st b{display:block;font-size:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{display:inline-block;background:#ffe3e7;color:var(--d);border-radius:20px;padding:2px 9px;font-size:11px;margin:4px 4px 0 0}
+input,select{width:100%;padding:12px;border:1.5px solid var(--l);border-radius:12px;font:inherit;background:#fff;color:var(--t)}
+input:focus,select:focus{outline:0;border-color:var(--r)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--r)}
+label{display:block;font-size:12px;font-weight:600;color:var(--m);margin:10px 0 4px}
+.btn{display:block;width:100%;border:1.5px solid var(--r);border-radius:12px;padding:12px;margin-top:10px;font:inherit;font-weight:700;background:var(--r);color:#fff;text-align:center;text-decoration:none}
+.btn.o{background:#fff;color:var(--r)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--r);color:var(--r);background:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-weight:600}
+.chip.on{background:var(--r);color:#fff}
+.sh{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:9}
+.sh.on{display:flex}
+.sh>div{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:sl .25s}
+@keyframes sl{from{transform:translateY(100%)}}
+.ft{width:100%;border-radius:14px;margin-top:10px}
+.emp{text-align:center;color:var(--m);padding:30px 10px}.emp i{display:block;font-style:normal;font-size:44px}
+#tt{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+#tt.on{opacity:1}
+h3{margin:16px 4px 8px}
+</style></head><body>
+<header><div><b>Data Bisa</b><small id="dt"></small></div><span style="font-size:28px">📈</span></header>
+<main id="v"></main>
+<button id="fab" aria-label="Tambah penjualan">+</button>
+<nav id="nv"></nav>
+<div class="sh" id="sh"><div id="sb"></div></div>
+<div id="tt"></div>
+<script>
+const $=s=>document.querySelector(s),VAS=['Aman+','Santai 12','Santai 24','ADLD'],TEN=[3,6,9,12,18,24,36],
+rp=n=>'Rp '+(+n||0).toLocaleString('id-ID'),p2=n=>String(n).padStart(2,'0'),
+iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),td=()=>iso(new Date()),
+fd=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+sum=a=>a.reduce((s,r)=>s+ +r.harga,0),emp=(m,i)=>`<div class=emp><i>${i}</i>${m}</div>`,
+card=r=>`<div class="card it" onclick="det(${r.id})"><div class=row><b>${esc(r.nama)}</b><b style="color:var(--r)">${rp(r.harga)}</b></div><div style="color:var(--m);font-size:13px">${esc(r.barang)}${r.tenor?' · '+r.tenor+' bln':''}</div><div style="color:var(--m);font-size:12px">📄 ${esc(r.kontrak)} · ${fd(r.tgl)}</div>${r.vas.map(v=>`<span class=tag>${v}</span>`).join('')}</div>`;
+let S={tab:'home',recs:[],q:'',rt:'w',rd:td()},cfg={rem:true,time:'17:00'},F={},tm,pl;
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('bisa_cfg')||'{}'))}catch(e){}
+const DB=new Promise((ok,no)=>{const q=indexedDB.open('databisa',1);q.onupgradeneeded=()=>{q.result.createObjectStore('r',{keyPath:'id'});q.result.createObjectStore('p')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),
+db=(s,m,f)=>DB.then(d=>new Promise((ok,no)=>{const t=d.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})),
+plug=(c=>n=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?c[n]||(c[n]=C.registerPlugin(n)):null})({}),
+toast=m=>{const t=$('#tt');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),2200)},
+op=h=>{const w=$('#sh').classList.contains('on');$('#sb').innerHTML=h;$('#sh').classList.add('on');w||history.pushState({s:1},'')},
+shut=()=>$('#sh').classList.contains('on')&&history.back(),
+load=async()=>{S.recs=(await db('r','readonly',o=>o.getAll())).sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id)},
+show=s=>{const i=$('#pv');i.src=s;i.hidden=false},
+img=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(f)}),
+L=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)}),
+pok=()=>window.jspdf&&window.jspdf.jsPDF.API.autoTable;
+addEventListener('popstate',()=>$('#sh').classList.remove('on'));
+$('#sh').onclick=e=>{if(e.target.id=='sh')shut()};
+$('#fab').onclick=()=>frm();
+
+async function lib(){if(pok())return true;const C='https://cdnjs.cloudflare.com/ajax/libs/';
+ try{await L('lib/jspdf.umd.min.js');await L('lib/jspdf.plugin.autotable.min.js')}
+ catch(e){try{window.jspdf||await L(C+'jspdf/2.5.1/jspdf.umd.min.js');await L(C+'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}catch(x){toast('Gagal memuat PDF, cek internet');return false}}
+ return true}
+async function out(d,name){name=name.replace(/[^\w.-]+/g,'_');const Fs=plug('Filesystem'),Sh=plug('Share');
+ if(Fs&&Sh){let r;try{r=await Fs.writeFile({path:name,data:d.output('datauristring').split(',')[1],directory:'CACHE'})}catch(e){return toast('Gagal membuat PDF')}
+  try{await Sh.share({title:name,url:r.uri,dialogTitle:'Simpan / bagikan PDF'})}catch(e){}}
+ else d.save(name)}
+async function pdfK(id){const r=S.recs.find(x=>x.id==id);if(!await lib())return;
+ const d=new jspdf.jsPDF();d.setFillColor(200,16,46);d.rect(0,0,210,24,'F');d.setTextColor(255);d.setFontSize(18);d.text('Data Bisa',14,15);d.setFontSize(10);d.text('Detail Kontrak Penjualan',196,15,{align:'right'});
+ d.autoTable({startY:32,theme:'grid',styles:{fontSize:11,cellPadding:3},columnStyles:{0:{fontStyle:'bold',cellWidth:45,fillColor:[255,236,238]}},body:[['Tanggal',fd(r.tgl)],['Nama',r.nama],['No. HP',r.hp],['Email',r.email||'-'],['No. Kontrak',r.kontrak],['Barang',r.barang],['Harga',rp(r.harga)],['Tenor',r.tenor?r.tenor+' bulan':'-'],['Promo',r.promo||'-'],['VAS',r.vas.join(', ')||'-']]});
+ const p=await db('p','readonly',o=>o.get(id));
+ if(p){const q=d.getImageProperties(p);let w=90,h=w*q.height/q.width,y=d.lastAutoTable.finalY+10;if(h>120){h=120;w=h*q.width/q.height}if(y+h>280){d.addPage();y=16}d.setTextColor(60);d.setFontSize(11);d.text('Foto Serah Terima',14,y);d.addImage(p,'JPEG',14,y+3,w,h)}
+ d.setFontSize(8);d.setTextColor(140);d.text('Dicetak '+fd(td())+' | Data Bisa',14,291);out(d,'Kontrak-'+r.kontrak+'.pdf')}
+async function pdfP(a,b,t,rows){if(!await lib())return;
+ const d=new jspdf.jsPDF('l'),tot=sum(rows);d.setFillColor(200,16,46);d.rect(0,0,297,22,'F');d.setTextColor(255);d.setFontSize(16);d.text('Data Bisa - Laporan '+t,12,14);d.setFontSize(10);d.text(fd(a)+' s/d '+fd(b),285,14,{align:'right'});
+ d.setTextColor(40);d.text('Total kontrak: '+rows.length+'   |   Total nilai: '+rp(tot),12,30);d.text(VAS.map(v=>v+': '+rows.filter(r=>r.vas.includes(v)).length).join('   |   '),12,36);
+ d.autoTable({startY:41,theme:'striped',styles:{fontSize:8.5},headStyles:{fillColor:[200,16,46]},footStyles:{fillColor:[155,12,35]},head:[['No','Tanggal','Nama','No. HP','No. Kontrak','Barang','Harga','Tenor','Promo','VAS']],body:rows.map((r,i)=>[i+1,fd(r.tgl),r.nama,r.hp,r.kontrak,r.barang,rp(r.harga),r.tenor?r.tenor+' bln':'-',r.promo||'-',r.vas.join(', ')||'-']),foot:[['','','','','','Total',rp(tot),'','','']]});
+ out(d,'Laporan-'+t+'-'+a+'.pdf')}
+function rng(){const x=new Date((S.rt=='w'?S.rd:S.rd.slice(0,7)+'-01')+'T00:00');
+ if(S.rt=='m')return[iso(x),iso(new Date(x.getFullYear(),x.getMonth()+1,0))];
+ const s=new Date(x);s.setDate(x.getDate()-(x.getDay()+6)%7);const e=new Date(s);e.setDate(s.getDate()+6);return[iso(s),iso(e)]}
+const exp=()=>{const[a,b]=rng(),rows=S.recs.filter(r=>r.tgl>=a&&r.tgl<=b).sort((x,y)=>x.tgl.localeCompare(y.tgl));rows.length?pdfP(a,b,S.rt=='w'?'Mingguan':'Bulanan',rows):toast('Tidak ada data pada periode ini')};
+
+async function rem(loud){const N=plug('LocalNotifications');
+ if(!N){if(loud&&cfg.rem&&window.Notification)Notification.requestPermission();return}
+ try{await N.cancel({notifications:[{id:1}]});if(!cfg.rem)return;
+  let p=await N.checkPermissions();if(p.display=='prompt'||p.display=='prompt-with-rationale')p=await N.requestPermissions();
+  if(p.display!='granted')return loud&&toast('Izin notifikasi ditolak');
+  const[h,m]=cfg.time.split(':').map(Number);
+  await N.schedule({notifications:[{id:1,title:'Data Bisa 📝',body:'Jangan lupa isi rekap penjualan hari ini ya!',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]})
+ }catch(e){loud&&toast('Pengingat gagal diatur')}}
+async function notif(){const N=plug('LocalNotifications');
+ if(N){try{const p=await N.requestPermissions();if(p.display!='granted')return toast('Izin notifikasi ditolak');await N.schedule({notifications:[{id:2,title:'Data Bisa 📝',body:'Tes pengingat berhasil! 🎉',schedule:{at:new Date(Date.now()+2000)}}]});toast('Notifikasi muncul 2 detik lagi')}catch(e){toast('Gagal mengirim notifikasi')}}
+ else if(window.Notification){await Notification.requestPermission();new Notification('Data Bisa 📝',{body:'Tes pengingat berhasil! 🎉'})}else toast('Notifikasi tidak didukung')}
+const sv=()=>{try{localStorage.setItem('bisa_cfg',JSON.stringify(cfg))}catch(e){}rem(true);toast('Pengingat disimpan ✅')};
+
+function vHome(){const t=S.recs.filter(r=>r.tgl==td()),m=S.recs.filter(r=>r.tgl.slice(0,7)==td().slice(0,7));
+ return `<div class="card hero"><div style="opacity:.9">Hari ini</div><div class=g style="margin-top:8px"><div class=st><b>${t.length}</b>Kontrak</div><div class=st><b>${rp(sum(t))}</b>Nilai</div></div><div style="margin-top:10px;font-size:13px;opacity:.9">Bulan ini: ${m.length} kontrak · ${rp(sum(m))}</div></div>`
+ +(t.length?'':`<div class=card style="border:1.5px dashed var(--r)">⏰ <b>Belum ada input hari ini.</b><br><small style="color:var(--m)">Yuk catat penjualan pertamamu!</small></div>`)
+ +`<h3>Transaksi hari ini</h3>`+(t.map(card).join('')||emp('Belum ada transaksi','🧾'))}
+function vCust(){return `<input id=q placeholder="🔍 Cari nama, HP, atau no. kontrak" value="${esc(S.q)}" oninput="S.q=this.value;lst()"><h3>Database konsumen</h3><div id=ls></div>`}
+function lst(){const q=S.q.toLowerCase();$('#ls').innerHTML=S.recs.filter(r=>[r.nama,r.hp,r.kontrak,r.email,r.barang].join(' ').toLowerCase().includes(q)).map(card).join('')||emp('Data tidak ditemukan','🔎')}
+function vRep(){const[a,b]=rng(),rows=S.recs.filter(r=>r.tgl>=a&&r.tgl<=b),w=S.rt=='w';
+ return `<div class=chips style="margin-bottom:10px"><button class="chip ${w?'on':''}" onclick="S.rt='w';render()">Mingguan</button><button class="chip ${w?'':'on'}" onclick="S.rt='m';render()">Bulanan</button></div>`
+ +`<input type=${w?'date':'month'} value="${w?S.rd:S.rd.slice(0,7)}" onchange="S.rd=(this.value||td()).padEnd(10,'-01');render()">`
+ +`<div class="card hero" style="margin-top:12px"><div style="opacity:.9">${fd(a)} – ${fd(b)}</div><div class=g style="margin-top:8px"><div class=st><b>${rows.length}</b>Kontrak</div><div class=st><b>${rp(sum(rows))}</b>Total</div></div><div style="margin-top:6px">${VAS.map(v=>`<span class=tag>${v}: ${rows.filter(r=>r.vas.includes(v)).length}</span>`).join('')}</div></div>`
+ +`<button class=btn onclick="exp()">📄 Unduh PDF ${w?'Mingguan':'Bulanan'}</button><h3>Rincian</h3>`+(rows.map(card).join('')||emp('Tidak ada data pada periode ini','📭'))}
+function vSet(){return `<div class=card><div class=row><b>⏰ Pengingat harian</b><input type=checkbox ${cfg.rem?'checked':''} onchange="cfg.rem=this.checked;sv()"></div><p style="color:var(--m);font-size:13px">Notifikasi setiap hari agar kamu tidak lupa mengisi rekap penjualan.</p><label>Jam pengingat</label><input type=time value="${cfg.time}" onchange="cfg.time=this.value||'17:00';sv()"><button class="btn o" onclick="notif()">🔔 Tes notifikasi</button></div><div class=card><b>ℹ️ Tentang</b><p style="color:var(--m);font-size:13px">Data Bisa v1.0 · semua data tersimpan di HP ini (offline). Menghapus aplikasi ikut menghapus data.</p></div>`}
+const V={home:vHome,cust:vCust,rep:vRep,set:vSet},TB=[['home','🏠','Beranda'],['cust','👥','Konsumen'],['rep','📄','Laporan'],['set','⏰','Pengingat']];
+function render(){$('#nv').innerHTML=TB.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()"><i>${t[1]}</i>${t[2]}</button>`).join('');
+ $('#v').innerHTML=V[S.tab]();if(S.tab=='cust')lst();$('#dt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+
+function frm(id){const r=S.recs.find(x=>x.id==id)||{tgl:td(),vas:[]};F={id:r.id,foto:null};
+ const f=(k,l,t='text',x='')=>`<label>${l}</label><input id=f_${k} type=${t} value="${esc(r[k])}" ${x}>`;
+ op(`<h3 style="margin:0">${id?'Edit':'Tambah'} Penjualan</h3>`+f('tgl','Tanggal','date')+f('nama','Nama konsumen *','text','autocomplete=off')+f('hp','No. HP *','tel')+f('email','Email','email')+f('kontrak','No. Kontrak *')+f('barang','Barang *')+f('harga','Harga (Rp) *','number','inputmode=numeric')
+ +`<label>Tenor</label><select id=f_tenor><option value="">- Pilih -</option>${TEN.map(t=>`<option value=${t} ${r.tenor==t?'selected':''}>${t} bulan</option>`).join('')}</select>`+f('promo','Promo')
+ +`<label>VAS</label><div class=chips>${VAS.map(v=>`<button class="chip ${r.vas.includes(v)?'on':''}" onclick="this.classList.toggle('on')">${v}</button>`).join('')}</div>`
+ +`<label>Foto serah terima</label><div class=g><button class="btn o" style="margin:0" onclick="$('#c1').click()">📷 Kamera</button><button class="btn o" style="margin:0" onclick="$('#c2').click()">🖼️ Galeri</button></div><input id=c1 type=file accept="image/*" capture=environment hidden onchange="pick(this)"><input id=c2 type=file accept="image/*" hidden onchange="pick(this)"><img id=pv class=ft hidden>`
+ +`<button class=btn onclick="save()">💾 Simpan</button>`+(id?`<button class="btn o" onclick="del(${id})">🗑️ Hapus</button>`:''));
+ if(id)db('p','readonly',o=>o.get(id)).then(p=>p&&show(p))}
+async function pick(i){const f=i.files[0];if(!f)return;F.foto=await img(f);show(F.foto)}
+async function save(){const g=k=>$('#f_'+k).value.trim(),
+ r={id:F.id||Date.now(),tgl:g('tgl')||td(),nama:g('nama'),hp:g('hp'),email:g('email'),kontrak:g('kontrak'),barang:g('barang'),harga:+g('harga'),tenor:g('tenor'),promo:g('promo'),vas:[...document.querySelectorAll('#sb .chip.on')].map(b=>b.textContent)};
+ if(!r.nama||!r.hp||!r.kontrak||!r.barang||!r.harga)return toast('Lengkapi data bertanda *');
+ if(S.recs.some(x=>x.kontrak==r.kontrak&&x.id!=r.id))return toast('No. kontrak sudah ada');
+ await db('r','readwrite',o=>o.put(r));if(F.foto)await db('p','readwrite',o=>o.put(F.foto,r.id));
+ await load();shut();render();toast('Tersimpan ✅')}
+async function del(id){if(!confirm('Hapus data ini?'))return;await db('r','readwrite',o=>o.delete(id));await db('p','readwrite',o=>o.delete(id));await load();shut();render();toast('Data dihapus')}
+async function det(id){const r=S.recs.find(x=>x.id==id),p=await db('p','readonly',o=>o.get(id)),n=r.hp.replace(/\D/g,'').replace(/^0/,'62'),
+ row=(a,b)=>`<div class=row style="padding:7px 0;border-bottom:1px solid var(--l)"><span style="color:var(--m)">${a}</span><b style="text-align:right">${esc(b)||'-'}</b></div>`;
+ op(`<h3 style="margin:0 0 6px">${esc(r.nama)}</h3>`+row('Tanggal',fd(r.tgl))+row('No. HP',r.hp)+row('Email',r.email)+row('No. Kontrak',r.kontrak)+row('Barang',r.barang)+row('Harga',rp(r.harga))+row('Tenor',r.tenor?r.tenor+' bulan':'')+row('Promo',r.promo)+row('VAS',r.vas.join(', '))
+ +(p?`<img class=ft src="${p}">`:'')
+ +`<div class=g><a class="btn o" href="tel:${esc(r.hp)}">📞 Telepon</a><a class="btn o" href="https://wa.me/${n}">💬 WhatsApp</a></div><button class=btn onclick="pdfK(${id})">📄 Unduh PDF Kontrak</button><button class="btn o" onclick="frm(${id})">✏️ Edit</button>`)}
+
+(async()=>{try{await load()}catch(e){toast('Gagal membuka penyimpanan')}render();rem();
+ if(cfg.rem&&!S.recs.some(r=>r.tgl==td())&&new Date().toTimeString().slice(0,5)>=cfg.time)setTimeout(()=>toast('⏰ Jangan lupa isi data hari ini!'),900)})();
+</script></body></html>
